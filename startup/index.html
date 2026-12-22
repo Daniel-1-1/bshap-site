@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VR-тренажёр управления комбайном - проект студенческого стартапа</title>
-<meta name="description" content="Учебный VR-модуль управления комбайном для колледжей и учебных центров: описание проекта, документы и работающий прототип.">
+<title>VR-сценарий управления комбайном - проект студенческого стартапа</title>
+<meta name="description" content="Сценарий полного цикла управления комбайном для учебных центров крупных агрохозяйств: автономный шлем, зачёт, протокол ошибок. Документы и прототип.">
 <link rel="canonical" href="https://bshap.ru/startup/">
-<meta property="og:title" content="VR-тренажёр управления комбайном - проект студенческого стартапа">
-<meta property="og:description" content="Учебный VR-модуль управления комбайном для колледжей и учебных центров: описание проекта, документы и работающий прототип.">
+<meta property="og:title" content="VR-сценарий управления комбайном - проект студенческого стартапа">
+<meta property="og:description" content="Сценарий полного цикла управления комбайном для учебных центров крупных агрохозяйств: автономный шлем, зачёт, протокол ошибок.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bshap.ru/startup/">
 <meta property="og:image" content="https://bshap.ru/og.jpg">
@@ -95,6 +95,12 @@ figcaption{font-size:13px;color:var(--muted);padding:9px 12px}
 }
 .doc a.dl:hover{background:var(--soft);text-decoration:none}
 
+details.archive{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+details.archive summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--muted)}
+details.archive .note{font-size:13.5px;color:var(--muted);margin:8px 0 14px}
+details.archive .docs{gap:8px}
+details.archive .doc{padding:12px 14px}
+
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px}
 .card h3{margin:0 0 8px;font-size:15.5px;color:var(--accent)}
@@ -128,20 +134,19 @@ footer .row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
   <div class="wrap">
     <div class="eyebrow">Студенческий стартап · Кубанский ГАУ · 2026</div>
     <h1>VR-тренажёр управления комбайном</h1>
-    <p class="lead">Учебный модуль: курсант проходит полный рабочий цикл комбайна за 45 минут в шлеме или браузере, без риска для живой техники. Модуль встраивается в программу подготовки трактористов-машинистов.</p>
+    <p class="lead">Сценарий полного цикла управления комбайном для учебных центров крупных агрохозяйств. Курсант в автономном шлеме проходит полный рабочий цикл, в конце - зачёт; ошибки фиксируются по действиям. Шлем - это железо, продукт - сценарий: делаем его один раз и адаптируем под хозяйство и модель техники.</p>
     <p class="teamline"><b>Команда:</b> Бесшапошников Даниил (ЦЭ2301, руководитель) · Виноградов Иван (ЦЭ2301) · Мирзоян Валерий (ЦЭ2302)</p>
     <div class="cta">
       <a class="btn btn-primary" href="https://bshap.ru/demo/?ex=1" target="_blank" rel="noopener">Открыть прототип</a>
-      <a class="btn btn-ghost" href="https://bshap.ru/demo/" target="_blank" rel="noopener">Свободная езда</a>
       <a class="btn btn-ghost" href="#docs">Документы</a>
     </div>
-    <div class="hint">Прототип работает на Quest 3 / 3S и в обычном браузере. Ничего устанавливать не нужно.</div>
+    <div class="hint">Прототип работает на автономном шлеме Quest 3 / 3S. Дальше - приложение под ОС шлема.</div>
 
     <div class="metrics">
-      <div class="metric"><div class="num">45 минут</div><div class="cap">длительность занятия</div></div>
-      <div class="metric"><div class="num">490 тыс. ₽</div><div class="cap">цена модуля, ниже порога единственного поставщика</div></div>
+      <div class="metric"><div class="num">24-25%</div><div class="cap">дефицит механизаторов в крае в сезон уборки</div></div>
+      <div class="metric"><div class="num">1,2 млн ₽</div><div class="cap">комплект: два шлема, сцена и сценарий под модель, подписка</div></div>
+      <div class="metric"><div class="num">88%</div><div class="cap">валовая маржа по прямым затратам 142 600 ₽</div></div>
       <div class="metric"><div class="num">67 из 67</div><div class="cap">проверок логики проходят на прототипе</div></div>
-      <div class="metric"><div class="num">13 страниц</div><div class="cap">отчёт о проекте для комиссии</div></div>
     </div>
   </div>
 </header>
@@ -149,13 +154,13 @@ footer .row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 <section id="prototype">
   <div class="wrap">
     <h2>Прототип</h2>
-    <p class="sub">Действующая WebXR-сцена: кабина по заводскому руководству, 14 подшагов сценария, 7 типовых ошибок, журнал прохождения и итог заезда.</p>
+    <p class="sub">Действующий прототип в шлеме: полный цикл работы комбайна, 14 подшагов, 7 типовых ошибок, журнал прохождения и итог заезда.</p>
     <div class="gallery">
-      <figure><img src="img/01.jpg" alt="Старт снаружи: комбайн на поле"><figcaption>Машина на поле перед посадкой</figcaption></figure>
-      <figure><img src="img/02.jpg" alt="Вид из кабины комбайна"><figcaption>Кабина: органы управления по руководству CTS</figcaption></figure>
+      <figure><img src="img/prototype.jpg" alt="Комбайн на поле, кадр прототипа"><figcaption>Машина на поле перед посадкой в кабину</figcaption></figure>
+      <figure><img src="img/02.jpg" alt="Вид из кабины комбайна"><figcaption>Кабина: органы управления по руководству</figcaption></figure>
       <figure><img src="img/04.jpg" alt="Проход жатвы по полосе"><figcaption>Проход жатвы по полосе</figcaption></figure>
       <figure><img src="img/05.jpg" alt="Выгрузка зерна в транспорт"><figcaption>Выгрузка зерна в транспорт</figcaption></figure>
-      <figure><img src="img/06.jpg" alt="Экран мини-зачёта"><figcaption>Мини-зачёт по ходу занятия</figcaption></figure>
+      <figure><img src="img/06.jpg" alt="Экран зачёта"><figcaption>Зачёт по ходу сценария</figcaption></figure>
       <figure><img src="img/07.jpg" alt="Итог заезда"><figcaption>Итог заезда и разбор ошибок</figcaption></figure>
     </div>
   </div>
@@ -164,68 +169,99 @@ footer .row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 <section id="docs">
   <div class="wrap">
     <h2>Документы</h2>
-    <p class="sub">Всё, что прикладывается к заявке и что нужно для оценки проекта.</p>
+    <p class="sub">Материалы к защите 23.12.2026 и описание проекта.</p>
     <div class="docs">
       <div class="doc">
         <div class="ico">PDF</div>
         <div class="txt">
-          <div class="t">Отчёт о проекте</div>
-          <div class="m">13 страниц · продукт, проблема, цель, стейкхолдеры, рынок, экономика, прототип, риски, источники</div>
+          <div class="t">Спич на защиту</div>
+          <div class="m">3 страницы · речь на 3 минуты к 23.12.2026, карта критериев, ответы на вопросы</div>
         </div>
-        <a class="dl" href="otchet-o-proekte.pdf" target="_blank">Открыть</a>
+        <a class="dl" href="spich.pdf" target="_blank">Открыть</a>
       </div>
       <div class="doc">
         <div class="ico">PDF</div>
         <div class="txt">
-          <div class="t">Заявка «Студенческий стартап»</div>
-          <div class="m">11 страниц · тексты под форму заявки, смета на 1 000 000 ₽, финансовая модель, команда</div>
+          <div class="t">Слайды защиты</div>
+          <div class="m">3 слайда · дефицит, прототип, конкуренты</div>
         </div>
-        <a class="dl" href="zayavka.pdf" target="_blank">Открыть</a>
+        <a class="dl" href="slides.pdf" target="_blank">Открыть</a>
       </div>
       <div class="doc">
         <div class="ico">PDF</div>
         <div class="txt">
-          <div class="t">Презентация проекта</div>
-          <div class="m">12 слайдов · короткий деск для защиты</div>
+          <div class="t">Разворот стратегии</div>
+          <div class="m">разбор разговора 22.12, цифры с источниками, смета 1,2 млн, ответы на вопросы</div>
         </div>
-        <a class="dl" href="prezentaciya.pdf" target="_blank">Открыть</a>
-      </div>
-      <div class="doc">
-        <div class="ico">PDF</div>
-        <div class="txt">
-          <div class="t">Методичка занятия</div>
-          <div class="m">6 страниц · пошаговый план занятия на 45 минут, разбор ошибок, критерии зачёта</div>
-        </div>
-        <a class="dl" href="metodichka.pdf" target="_blank">Открыть</a>
-      </div>
-      <div class="doc">
-        <div class="ico">PDF</div>
-        <div class="txt">
-          <div class="t">Коммерческое предложение</div>
-          <div class="m">3 страницы · состав поставки, цена, работа с возражениями</div>
-        </div>
-        <a class="dl" href="kp.pdf" target="_blank">Открыть</a>
+        <a class="dl" href="razvorot.pdf" target="_blank">Открыть</a>
       </div>
     </div>
+
+    <details class="archive">
+      <summary>Архив: версия от 01.12.2026 (цена 490 тыс. ₽, прежняя цель - колледжи)</summary>
+      <p class="note">Документы ниже устарели: в них цена 490 тыс. ₽ и клиент-колледж. Актуальные цифры - в трёх файлах выше.</p>
+      <div class="docs">
+        <div class="doc">
+          <div class="ico">PDF</div>
+          <div class="txt">
+            <div class="t">Отчёт о проекте (01.12.2026)</div>
+            <div class="m">13 страниц · продукт, проблема, цель, рынок, экономика, прототип</div>
+          </div>
+          <a class="dl" href="otchet-o-proekte.pdf" target="_blank">Открыть</a>
+        </div>
+        <div class="doc">
+          <div class="ico">PDF</div>
+          <div class="txt">
+            <div class="t">Заявка «Студенческий стартап» (14.11.2026)</div>
+            <div class="m">11 страниц · тексты под форму заявки, смета на 1 000 000 ₽</div>
+          </div>
+          <a class="dl" href="zayavka.pdf" target="_blank">Открыть</a>
+        </div>
+        <div class="doc">
+          <div class="ico">PDF</div>
+          <div class="txt">
+            <div class="t">Презентация проекта (12.11.2026)</div>
+            <div class="m">12 слайдов · прежний деск</div>
+          </div>
+          <a class="dl" href="prezentaciya.pdf" target="_blank">Открыть</a>
+        </div>
+        <div class="doc">
+          <div class="ico">PDF</div>
+          <div class="txt">
+            <div class="t">Методичка занятия</div>
+            <div class="m">6 страниц · пошаговый план занятия на 45 минут</div>
+          </div>
+          <a class="dl" href="metodichka.pdf" target="_blank">Открыть</a>
+        </div>
+        <div class="doc">
+          <div class="ico">PDF</div>
+          <div class="txt">
+            <div class="t">Коммерческое предложение (19.11.2026)</div>
+            <div class="m">3 страницы · состав поставки, цена 490 тыс. ₽</div>
+          </div>
+          <a class="dl" href="kp.pdf" target="_blank">Открыть</a>
+        </div>
+      </div>
+    </details>
   </div>
 </section>
 
 <section id="short">
   <div class="wrap">
     <h2>Коротко о проекте</h2>
-    <p class="sub">Полная аргументация - в отчёте, здесь три опоры.</p>
+    <p class="sub">Полная аргументация - в развороте, здесь три опоры.</p>
     <div class="cards">
       <div class="card">
         <h3>Проблема</h3>
-        <p>Дефицит механизаторов в крае 24-25%, максимум по РФ. Практика курсанта держится на редких выездах к живой технике: ошибка на комбайне стоит ремонта, поэтому к машине не подпускают.</p>
+        <p>В сезон уборки в крае не хватает каждого четвёртого механизатора - 24-25%. Средний возраст - 52 года, 46% пришли в профессию без профильного образования. Техника стоит миллионы, а садиться в неё некому.</p>
       </div>
       <div class="card">
         <h3>Продукт</h3>
-        <p>Один сценарий полного цикла за 45 минут: запуск, жатва, выгрузка, действия при ошибке. Шлем плюс методичка плюс обучение преподавателя, занятие встраивается в существующую программу.</p>
+        <p>Сценарий полного цикла в автономном шлеме: запуск, работа, выгрузка, действия при ошибке; в конце - зачёт и протокол. Сцену делаем один раз, дальше адаптируем под хозяйство и модель; та же схема для трактора и опрыскивателя. Дальше - приложение под ОС шлема.</p>
       </div>
       <div class="card">
         <h3>Экономика</h3>
-        <p>Цена 490 тыс. ₽ при прямых затратах 120 тыс. ₽: маржа 370 тыс. ₽ с продажи. Цена ниже 600 тыс. ₽ выбрана осознанно, чтобы закупка шла у единственного поставщика, без конкурса.</p>
+        <p>Комплект 1,2 млн ₽: два шлема, сцена и сценарий, подписка на обновления. Прямые затраты 142 600 ₽, валовая маржа 1 057 400 ₽ (88%). Клиент - частное хозяйство, 44-ФЗ не применяется. Кабина - 4-8 млн, экранный тренажёр - до 2 млн, VR на ПК - от 3 млн.</p>
       </div>
     </div>
   </div>
@@ -237,10 +273,10 @@ footer .row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
     <p class="sub">Что подтверждено, а что ещё предстоит.</p>
     <div class="limits">
       <ul>
-        <li><b>Подтверждено:</b> боль (дефицит кадров, 3,7 тыс. вакансий в крае), рынок (652 закупки VR в образовании на 1,826 млрд ₽), экономика (расчёт маржи), прототип (работает, 67 из 67 автотестов).</li>
-        <li><b>Не подтверждено собственным замером:</b> качество занятия на группе курсантов. Это показывается пробным занятием с колледжем, а не обещанием.</li>
-        <li><b>Ограничения:</b> продукт не выдаёт допуск (его даёт организация со свидетельством Гостехнадзора), для госзакупки нужна запись в реестре отечественного ПО, VR дополняет кабинный симулятор, а не заменяет его.</li>
-        <li><b>Осталось по прототипу:</b> замер частоты кадров на шлеме, доводка интерьера кабины, банк вопросов для зачёта.</li>
+        <li><b>Подтверждено:</b> дефицит механизаторов (24-25% в крае, 18-22 тыс. по РФ, Зерно Он-Лайн 06.10.2026), эффективность VR в профобучении (метаанализ 53 исследований, Bödding et al., 2025), рынок VR в образовании (652 закупки на 1,826 млрд ₽, 2023), прототип (работает, 67 из 67 автотестов), цены шлемов (DNS, 22.12.2026: Quest 3S 43 299 ₽).</li>
+        <li><b>Не подтверждено собственным замером:</b> эффект сценария на группе курсантов. Это показывается пилотом на площадке хозяйства, а не обещанием.</li>
+        <li><b>Ограничения:</b> продукт не выдаёт допуск (его даёт организация со свидетельством, ПП № 1129 и приказ Минсельхоза № 466), VR дополняет кабинный симулятор.</li>
+        <li><b>Осталось:</b> замер частоты кадров на шлеме, приложение под ОС шлема, пилот на площадке холдинга, банк вопросов для зачёта.</li>
       </ul>
     </div>
   </div>
