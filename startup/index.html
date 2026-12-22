@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VR-тренажёр управления комбайном - проект студенческого стартапа</title>
+<meta name="description" content="Учебный VR-модуль управления комбайном для колледжей и учебных центров: описание проекта, документы и работающий прототип.">
+<link rel="canonical" href="https://bshap.ru/startup/">
+<meta property="og:title" content="VR-тренажёр управления комбайном - проект студенческого стартапа">
+<meta property="og:description" content="Учебный VR-модуль управления комбайном для колледжей и учебных центров: описание проекта, документы и работающий прототип.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bshap.ru/startup/">
+<meta property="og:image" content="https://bshap.ru/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{
+  --ink:#171b21; --muted:#5b6672; --line:#dde3ea; --bg:#f6f7f9; --card:#ffffff;
+  --accent:#1f5f8b; --accent-2:#2f7fb5; --soft:#eaf1f7;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16.5px; line-height:1.6;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+
+header.top{
+  background:linear-gradient(180deg,#ffffff 0%,#f2f6fa 100%);
+  border-bottom:1px solid var(--line); padding:44px 0 34px;
+}
+.eyebrow{
+  font-size:12.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--muted); margin-bottom:14px;
+}
+h1{
+  font-family:Georgia,"PT Serif",serif; font-weight:600; font-size:38px; line-height:1.18;
+  margin:0 0 16px; letter-spacing:-.01em; max-width:20ch;
+}
+.lead{font-size:18px;color:#3d4753;max-width:62ch;margin:0 0 22px}
+.teamline{font-size:14.5px;color:var(--muted);margin:0 0 26px}
+.teamline b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{
+  display:inline-block;padding:13px 22px;border-radius:9px;font-weight:600;font-size:15.5px;
+  border:1px solid transparent;transition:.15s;
+}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(31,95,139,.22)}
+.btn-primary:hover{background:#1a527a;text-decoration:none}
+.btn-ghost{background:#fff;color:var(--accent);border-color:#c6d7e5}
+.btn-ghost:hover{background:var(--soft);text-decoration:none}
+.hint{font-size:13px;color:var(--muted);margin-top:12px}
+
+section{padding:40px 0 10px}
+h2{
+  font-family:Georgia,"PT Serif",serif;font-weight:600;font-size:25px;margin:0 0 6px;
+  letter-spacing:-.005em;
+}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 22px}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 4px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px}
+.metric .num{font-family:Georgia,serif;font-size:26px;line-height:1.1;color:var(--accent)}
+.metric .cap{font-size:13px;color:var(--muted);margin-top:6px}
+
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--muted);padding:9px 12px}
+
+.docs{display:grid;gap:10px}
+.doc{
+  display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:15px 18px;
+}
+.doc .ico{
+  flex:0 0 40px;height:40px;border-radius:9px;background:var(--soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:.02em;
+}
+.doc .txt{flex:1 1 auto;min-width:0}
+.doc .t{font-weight:600;font-size:16px}
+.doc .m{font-size:13px;color:var(--muted);margin-top:2px}
+.doc a.dl{
+  flex:0 0 auto;font-size:14px;font-weight:600;border:1px solid #c6d7e5;border-radius:8px;
+  padding:8px 14px;background:#fff;
+}
+.doc a.dl:hover{background:var(--soft);text-decoration:none}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px}
+.card h3{margin:0 0 8px;font-size:15.5px;color:var(--accent)}
+.card p{margin:0;font-size:14.5px;color:#3d4753}
+
+.limits{background:#fff;border:1px solid var(--line);border-left:4px solid #c8a24a;border-radius:12px;padding:20px 22px}
+.limits ul{margin:8px 0 0;padding-left:20px;font-size:15px;color:#3d4753}
+.limits li{margin-bottom:7px}
+.limits li:last-child{margin-bottom:0}
+
+footer{border-top:1px solid var(--line);margin-top:44px;padding:26px 0 44px;font-size:13.5px;color:var(--muted)}
+footer .row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+
+@media (max-width:820px){
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:1fr}
+  h1{font-size:30px}
+}
+@media (max-width:520px){
+  .metrics{grid-template-columns:1fr 1fr}
+  .gallery{grid-template-columns:1fr}
+  .doc{flex-wrap:wrap}
+  .doc a.dl{width:100%;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Студенческий стартап · Кубанский ГАУ · 2026</div>
+    <h1>VR-тренажёр управления комбайном</h1>
+    <p class="lead">Учебный модуль: курсант проходит полный рабочий цикл комбайна за 45 минут в шлеме или браузере, без риска для живой техники. Модуль встраивается в программу подготовки трактористов-машинистов.</p>
+    <p class="teamline"><b>Команда:</b> Бесшапошников Даниил (ЦЭ2301, руководитель) · Виноградов Иван (ЦЭ2301) · Мирзоян Валерий (ЦЭ2302)</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://bshap.ru/demo/?ex=1" target="_blank" rel="noopener">Открыть прототип</a>
+      <a class="btn btn-ghost" href="https://bshap.ru/demo/" target="_blank" rel="noopener">Свободная езда</a>
+      <a class="btn btn-ghost" href="#docs">Документы</a>
+    </div>
+    <div class="hint">Прототип работает на Quest 3 / 3S и в обычном браузере. Ничего устанавливать не нужно.</div>
+
+    <div class="metrics">
+      <div class="metric"><div class="num">45 минут</div><div class="cap">длительность занятия</div></div>
+      <div class="metric"><div class="num">490 тыс. ₽</div><div class="cap">цена модуля, ниже порога единственного поставщика</div></div>
+      <div class="metric"><div class="num">67 из 67</div><div class="cap">проверок логики проходят на прототипе</div></div>
+      <div class="metric"><div class="num">13 страниц</div><div class="cap">отчёт о проекте для комиссии</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="prototype">
+  <div class="wrap">
+    <h2>Прототип</h2>
+    <p class="sub">Действующая WebXR-сцена: кабина по заводскому руководству, 14 подшагов сценария, 7 типовых ошибок, журнал прохождения и итог заезда.</p>
+    <div class="gallery">
+      <figure><img src="img/01.jpg" alt="Старт снаружи: комбайн на поле"><figcaption>Машина на поле перед посадкой</figcaption></figure>
+      <figure><img src="img/02.jpg" alt="Вид из кабины комбайна"><figcaption>Кабина: органы управления по руководству CTS</figcaption></figure>
+      <figure><img src="img/04.jpg" alt="Проход жатвы по полосе"><figcaption>Проход жатвы по полосе</figcaption></figure>
+      <figure><img src="img/05.jpg" alt="Выгрузка зерна в транспорт"><figcaption>Выгрузка зерна в транспорт</figcaption></figure>
+      <figure><img src="img/06.jpg" alt="Экран мини-зачёта"><figcaption>Мини-зачёт по ходу занятия</figcaption></figure>
+      <figure><img src="img/07.jpg" alt="Итог заезда"><figcaption>Итог заезда и разбор ошибок</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="docs">
+  <div class="wrap">
+    <h2>Документы</h2>
+    <p class="sub">Всё, что прикладывается к заявке и что нужно для оценки проекта.</p>
+    <div class="docs">
+      <div class="doc">
+        <div class="ico">PDF</div>
+        <div class="txt">
+          <div class="t">Отчёт о проекте</div>
+          <div class="m">13 страниц · продукт, проблема, цель, стейкхолдеры, рынок, экономика, прототип, риски, источники</div>
+        </div>
+        <a class="dl" href="otchet-o-proekte.pdf" target="_blank">Открыть</a>
+      </div>
+      <div class="doc">
+        <div class="ico">PDF</div>
+        <div class="txt">
+          <div class="t">Заявка «Студенческий стартап»</div>
+          <div class="m">11 страниц · тексты под форму заявки, смета на 1 000 000 ₽, финансовая модель, команда</div>
+        </div>
+        <a class="dl" href="zayavka.pdf" target="_blank">Открыть</a>
+      </div>
+      <div class="doc">
+        <div class="ico">PDF</div>
+        <div class="txt">
+          <div class="t">Презентация проекта</div>
+          <div class="m">12 слайдов · короткий деск для защиты</div>
+        </div>
+        <a class="dl" href="prezentaciya.pdf" target="_blank">Открыть</a>
+      </div>
+      <div class="doc">
+        <div class="ico">PDF</div>
+        <div class="txt">
+          <div class="t">Методичка занятия</div>
+          <div class="m">6 страниц · пошаговый план занятия на 45 минут, разбор ошибок, критерии зачёта</div>
+        </div>
+        <a class="dl" href="metodichka.pdf" target="_blank">Открыть</a>
+      </div>
+      <div class="doc">
+        <div class="ico">PDF</div>
+        <div class="txt">
+          <div class="t">Коммерческое предложение</div>
+          <div class="m">3 страницы · состав поставки, цена, работа с возражениями</div>
+        </div>
+        <a class="dl" href="kp.pdf" target="_blank">Открыть</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="short">
+  <div class="wrap">
+    <h2>Коротко о проекте</h2>
+    <p class="sub">Полная аргументация - в отчёте, здесь три опоры.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Проблема</h3>
+        <p>Дефицит механизаторов в крае 24-25%, максимум по РФ. Практика курсанта держится на редких выездах к живой технике: ошибка на комбайне стоит ремонта, поэтому к машине не подпускают.</p>
+      </div>
+      <div class="card">
+        <h3>Продукт</h3>
+        <p>Один сценарий полного цикла за 45 минут: запуск, жатва, выгрузка, действия при ошибке. Шлем плюс методичка плюс обучение преподавателя, занятие встраивается в существующую программу.</p>
+      </div>
+      <div class="card">
+        <h3>Экономика</h3>
+        <p>Цена 490 тыс. ₽ при прямых затратах 120 тыс. ₽: маржа 370 тыс. ₽ с продажи. Цена ниже 600 тыс. ₽ выбрана осознанно, чтобы закупка шла у единственного поставщика, без конкурса.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>Честно о состоянии</h2>
+    <p class="sub">Что подтверждено, а что ещё предстоит.</p>
+    <div class="limits">
+      <ul>
+        <li><b>Подтверждено:</b> боль (дефицит кадров, 3,7 тыс. вакансий в крае), рынок (652 закупки VR в образовании на 1,826 млрд ₽), экономика (расчёт маржи), прототип (работает, 67 из 67 автотестов).</li>
+        <li><b>Не подтверждено собственным замером:</b> качество занятия на группе курсантов. Это показывается пробным занятием с колледжем, а не обещанием.</li>
+        <li><b>Ограничения:</b> продукт не выдаёт допуск (его даёт организация со свидетельством Гостехнадзора), для госзакупки нужна запись в реестре отечественного ПО, VR дополняет кабинный симулятор, а не заменяет его.</li>
+        <li><b>Осталось по прототипу:</b> замер частоты кадров на шлеме, доводка интерьера кабины, банк вопросов для зачёта.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>© 2026, Бесшапошников Даниил Романович, группа ЦЭ2301, Кубанский ГАУ</div>
+      <div>Прототип: <a href="https://bshap.ru/demo/?ex=1" target="_blank" rel="noopener">bshap.ru/demo</a> · <a href="https://bshap.ru/">главная</a></div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

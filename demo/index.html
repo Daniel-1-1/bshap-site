@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <!-- ============================================================
+       Антипаника (ночь 21-11, блок 01): второй рубеж против «белого
+       экрана». Первый рубеж - сам A-Frame с этой ночи локальный файл
+       assets/vendor/aframe-1.8.0.min.js (внешний CDN из страницы убран:
+       при его сбое/медленной доставке до клиента всё тело страницы -
+       пустое тело без A-Frame = белый экран). Этот скрипт стоит ВЫШЕ
+       загрузки движка: пока тег aframe-скрипта не выполнится, <body>
+       не спарсится, поэтому плашка создаётся динамически. Падение
+       инита сцены или недогруз критичного файла -> DOM-плашка
+       «Сцена не загрузилась» с кнопкой «Перезагрузить». Loading-screen
+       A-Frame продолжает работать параллельно (третий рубеж).
+       ============================================================ -->
+  <script>
+  (function () {
+    'use strict';
+    var shown = false;
+    function panic(msg) {
+      if (shown) return;
+      shown = true;
+      var d = document.getElementById('scenePanic');
+      if (!d) {
+        d = document.createElement('div');
+        d.id = 'scenePanic';
+        d.setAttribute('style', 'position:fixed;inset:0;z-index:9999;display:flex;' +
+          'align-items:center;justify-content:center;background:rgba(10,14,20,0.92);' +
+          'font-family:sans-serif;color:#e8edf4;text-align:center;');
+        var box = document.createElement('div');
+        box.setAttribute('style', 'max-width:430px;margin:12px;padding:24px;' +
+          'background:#141c28;border:1px solid #2a3648;border-radius:12px;');
+        var h = document.createElement('div');
+        h.setAttribute('style', 'font-size:18px;font-weight:bold;margin-bottom:10px;');
+        h.textContent = 'Сцена не загрузилась';
+        var t = document.createElement('div');
+        t.id = 'scenePanicMsg';
+        t.setAttribute('style', 'font-size:14px;line-height:1.45;color:#9aa4b5;margin-bottom:16px;');
+        var b = document.createElement('button');
+        b.setAttribute('style', 'font-size:15px;font-weight:bold;color:#e8edf4;' +
+          'background:#1f5c2e;border:1px solid #2f7a41;border-radius:8px;' +
+          'padding:10px 22px;cursor:pointer;');
+        b.textContent = 'Перезагрузить';
+        b.onclick = function () { location.reload(); };
+        box.appendChild(h); box.appendChild(t); box.appendChild(b);
+        d.appendChild(box);
+        (document.body || document.documentElement).appendChild(d);
+      }
+      if (msg) {
+        var m = document.getElementById('scenePanicMsg');
+        if (m) m.textContent = msg;
+      }
+      d.style.display = 'flex';
+    }
+    window.showScenePanic = panic; /* ручка для стенд-проверок */
+    /* Ошибки загрузки ресурсов: критичны только .js и .glb (шрифты и
+       звуки переживаемы: у звука синтез-запас, у шрифта fallback). */
+    function isCritical(el) {
+      var s = (el && (el.src || el.href)) || '';
+      return /\.(js|glb)(\?|#|$)/i.test(s);
+    }
+    window.addEventListener('error', function (e) {
+      var el = e.target;
+      if (el && el !== window && (el.tagName === 'SCRIPT' || el.tagName === 'LINK' ||
+          el.tagName === 'A-ASSET-ITEM')) {
+        if (isCritical(el)) panic('Файл не загрузился: ' + (el.src || el.href));
+        return;
+      }
+      /* JS-ошибка: перебиваем сцену ТОЛЬКО пока инит не закончился;
+         ошибку в живой собранной сцене на полпути не бросаем */
+      var sc = window.AFRAME && window.AFRAME.scenes && window.AFRAME.scenes[0];
+      if (sc && sc.hasLoaded) return;
+      panic(e && e.message ? ('Ошибка: ' + e.message) : 'Ошибка инициализации');
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) {
+      var sc = window.AFRAME && window.AFRAME.scenes && window.AFRAME.scenes[0];
+      if (sc && sc.hasLoaded) return;
+      var r = e && e.reason;
+      panic('Сбой: ' + (r && r.message ? r.message : 'неизвестная ошибка'));
+    });
+    /* Страховка от зависшего соединения (error-событие при этом может
+       не прилететь): нет движка за 40 с / нет сцены за 45 с / сцена не
+       собралась за 90 с. Движок - локальный файл с того же origin, что
+       и сама страница (HTML уже дошёл - сеть живая), поэтому 40 с для
+       1,3 МБ - с запасом и для слабых сетей; ассеты A-Frame ждут
+       максимум 15 с (timeout), 90 с покрывает медленный GLB-парсинг. */
+    var t0 = Date.now();
+    function slowWatch() {
+      if (shown) return;
+      var sc = window.AFRAME && window.AFRAME.scenes && window.AFRAME.scenes[0];
+      var dt = Date.now() - t0;
+      if (!window.AFRAME && dt > 40000) {
+        panic('Движок A-Frame не загрузился за 40 с. Проверьте соединение и нажмите «Перезагрузить».');
+        return;
+      }
+      if (window.AFRAME && !sc && dt > 45000) {
+        panic('Сцена не инициализировалась за 45 с.');
+        return;
+      }
+      if (sc && !sc.hasLoaded && dt > 90000) {
+        panic('Сцена не собралась за 90 с (медленная сеть или недоступный файл).');
+        return;
+      }
+      setTimeout(slowWatch, 1000);
+    }
+    setTimeout(slowWatch, 1000);
+  })();
+  </script>
+  <title>VR-комбайн: свободная езда и заезд жатвы (демо v0.48)</title>
+  <meta name="description" content="WebXR-симулятор комбайна для учебных центров: свободная езда по полю по умолчанию, учебный заезд с оценкой - по ссылке с ?ex=1 (осмотр, пуск, жатва, разворот, выгрузка). Работает в браузере и на Quest.">
+  <meta property="og:title" content="VR-комбайн: свободная езда и учебный заезд">
+  <meta property="og:description" content="WebXR-демо для учебных центров: свободная езда на виртуальном комбайне John Deere прямо по ссылке, учебный заезд жатвы для директоров - добавьте ?ex=1. Работает в браузере и на Quest.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bshap.ru/demo/">
+  <meta property="og:image" content="https://bshap.ru/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ru_RU">
+  <link rel="canonical" href="https://bshap.ru/demo/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E%3Crect%20width%3D'32'%20height%3D'32'%20rx%3D'7'%20fill%3D'%23367C2B'%2F%3E%3Cpath%20d%3D'M16%205v22'%20stroke%3D'%23ffffff'%20stroke-width%3D'2.6'%20stroke-linecap%3D'round'%2F%3E%3Cpath%20d%3D'M16%209l-5.5-3M16%209l5.5-3M16%2014.5l-5.5-3M16%2014.5l5.5-3M16%2020l-5.5-3M16%2020l5.5-3'%20stroke%3D'%23FFDE00'%20stroke-width%3D'2.3'%20stroke-linecap%3D'round'%2F%3E%3C%2Fsvg%3E">
+  <script src="assets/vendor/aframe-1.8.0.min.js"></script>
+  <!-- вся механика: state-машина по ТЗ (сценарий-упражнения-детальный.md) -->
+  <script src="game.js"></script>
+  <!-- локальный шрифт с кириллицей для HUD: встроенные MSDF-шрифты
+       A-Frame кириллицу не содержат (см. комментарий в game.js, hud-text) -->
+  <style>
+    @font-face { font-family: 'HUDFont'; src: url('assets/DejaVuSans.ttf') format('truetype'); font-weight: normal; }
+    @font-face { font-family: 'HUDFont'; src: url('assets/DejaVuSans-Bold.ttf') format('truetype'); font-weight: bold; }
+    /* блок 09 (ночь 20-11): мини-зачёт - DOM-оверлей вне сцены (не 3D),
+         по методичке зачёт идёт вне шлема на экране 2D-браузера; клавиши
+         сцены продолжают работать, оверлей перекрывает только мышь/тач */
+    #examOverlay { display: none; position: fixed; inset: 0; z-index: 90;
+                   background: rgba(8, 11, 16, 0.82); overflow: auto; }
+    #examBox { max-width: 640px; margin: 3vh auto; padding: 12px 18px 10px;
+               background: #0d1420; border: 1px solid #2a3648; border-radius: 10px; }
+    #examTitle { color: #e8edf4; font: bold 18px HUDFont, sans-serif; }
+    #examSub { color: #9aa4b5; font: 13px HUDFont, sans-serif; margin: 3px 0 8px; }
+    .exam-q { margin: 8px 0 2px; }
+    .exam-q-text { color: #e8edf4; font: bold 14px HUDFont, sans-serif; margin-bottom: 4px; }
+    .exam-opt { display: block; padding: 6px 12px; margin: 4px 0; border: 1px solid #2a3648;
+                border-radius: 8px; color: #cfd6e4; font: 13px HUDFont, sans-serif; cursor: pointer; }
+    .exam-opt:hover { border-color: #4a5a72; }
+    .exam-opt.sel { border-color: #57d95f; color: #ffffff; background: #12251a; }
+    .exam-opt.ok { border-color: #57d95f; background: #0f2a18; }
+    .exam-opt.bad { border-color: #f85149; background: #2a1414; }
+    #examWarn { color: #e3b341; font: 13px HUDFont, sans-serif; min-height: 16px; margin-top: 6px; }
+    #examActions button { font: bold 13px HUDFont, sans-serif; color: #e8edf4;
+                          background: #1d3049; border: 1px solid #3a4f6e; border-radius: 8px;
+                          padding: 8px 14px; margin: 4px 8px 0 0; cursor: pointer; }
+    #examCheck { background: #1f5c2e; border-color: #2f7a41; }
+    #examResult { font: bold 15px HUDFont, sans-serif; margin-top: 8px; min-height: 20px; }
+    #examTab { display: none; position: fixed; right: 14px; bottom: 14px; z-index: 80;
+               font: bold 14px HUDFont, sans-serif; color: #e8edf4; background: #1d3049;
+               border: 1px solid #3a4f6e; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+    /* блок 08 (ночь 21-11): карточка управления ПК при старте - DOM-оверлей
+       (прецедент examOverlay; в шлеме DOM невидим - там своя 3D #vrCard).
+       Показ до посадки: гаснет по клику, любой клавише или посадке;
+       рестарты F/K карточку НЕ возвращают (прецедент ТЗ-управление 3.5) */
+    #controlsCard { display: none; position: fixed; z-index: 85;
+                    top: 50%; left: 50%; transform: translate(-50%, -50%);
+                    max-width: 470px; padding: 14px 20px 12px;
+                    background: #0d1420; border: 1px solid #2a3648; border-radius: 10px;
+                    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5); cursor: pointer; }
+    #controlsCard h3 { color: #e8edf4; font: bold 17px HUDFont, sans-serif;
+                       margin: 0 0 6px; }
+    #controlsCard table { border-collapse: collapse; width: 100%; }
+    #controlsCard td { font: 13px HUDFont, sans-serif; color: #cfd6e4;
+                       padding: 2.5px 0; vertical-align: top; }
+    #controlsCard td.k { color: #ffe34d; font-weight: bold; white-space: nowrap;
+                         padding-right: 12px; width: 1%; }
+    #controlsCard .note { color: #9aa4b5; font: 12px HUDFont, sans-serif;
+                         margin-top: 8px; }
+    #controlsCard .close { font: bold 12px HUDFont, sans-serif; color: #e8edf4;
+                           background: #1d3049; border: 1px solid #3a4f6e;
+                           border-radius: 8px; padding: 6px 12px; margin-top: 10px;
+                           cursor: pointer; }
+  </style>
+</head>
+<body>
+  <!--
+    Сцена v0.1 по ТЗ «проход жатвы на виртуальном комбайне».
+    Волна В: корпус комбайна — одна из трёх GLB-моделей по переключателю
+    COMBINE_MODEL в game.js ('john-deere' | 'niva' | 'grab3d'; дефолт
+    John Deere CTS, CC-BY 4.0). Посадку каждой модели (позиция/поворот/
+    масштаб, камера в кабину, крепления жатвы и выгрузки) считает
+    applyCombineVisual/applyCombineGeometry в game.js; здесь в разметке
+    остаётся ванильная загрузка Grab3D, которую game.js перезаписывает.
+    Интерактивная кабина (органы, кнопки, HUD, rig) собрана из примитивов
+    (гайд, раздел 3.3) и обёрнута в #cab, чтобы переезжать целиком под
+    кабину выбранной модели. Курсант сидит на реальном стуле, кабина
+    стоит, «едет» поле (#field в tick game.js).
+  -->
+  <!-- блок 03 (ночь 20-11): «нарисованное» небо вместо фото-панорамы —
+       градиентный купол + солнце/облака одной canvas-текстурой, дальняя
+       земля farm_soil и лесополосы (компонент fake-horizon в game.js);
+       туман цветом полосы горизонта купола прячет стык земли и неба -->
+  <a-scene harvest-game vr-mode-ui="enabled: true" loading-screen="enabled: true"
+           renderer="antialias: true; colorManagement: true; toneMapping: ACESFilmic; exposure: 1.1"
+           fog="type: linear; color: #d5c7a7; near: 45; far: 220"
+           fake-horizon>
+    <!-- блок 24: свет с тенями - hemisphere ниже (контраст держат
+         тени), directional ярче и теплее; направление совмещено с
+         нарисованным солнцем купола (спек u=0.8889, ~50° влево от
+         курса, высота ~17°) - тень на земле совпадает с солнцем в
+         небе. castShadow включается в game.js (setupShadows):
+         атрибут примитива a-light до компонента не доезжает.
+         Позиция/таргет света и shadow-камера следуют за машиной;
+         ?noshadow=1 гасит тени -->
+    <a-light type="hemisphere" color="#a9b4ba" ground-color="#74683c" intensity="0.34"></a-light>
+    <a-light id="sunLight" type="directional" color="#ffcf9c"
+             intensity="1.42" position="0 0 0"></a-light>
+
+    <a-assets timeout="15000">
+      <!-- CC0, Grab3D, скачан 19.11.2026: https://grab3d.com/models/vehicles/combine-harvester/ -->
+      <a-asset-item id="combine-asset" src="assets/combine-harvester.glb"></a-asset-item>
+      <!-- CC-BY 4.0 (волна В): John Deere CTS — OwenNielsen, СК-5 «Нива» —
+           Vebis_V_stolb_GT; оба файла в assets/, грузятся по прямому src из
+           COMBINE_MODELS в game.js (лишнего прелоада нет), ссылки — README-демо.md -->
+      <!-- CC0, Grab3D: https://grab3d.com/models/vehicles/farm-trailer/ -->
+      <a-asset-item id="trailer-asset" src="assets/farm-trailer.glb"></a-asset-item>
+    </a-assets>
+
+    <!-- ============ поле: статичный мир (блок 20 ночи 21-11) ============ -->
+    <!-- дорожка «мир едет под стоящим комбайном» удалена: комбайн стал
+         объектом мира (#machine), полосы хлеба, камень, прицеп, зона и
+         разметка стоят в мировых координатах, #field навсегда в нуле -->
+    <a-entity id="field">
+      <!-- полосы хлеба, камень, прицеп, зона выгрузки, «РАЗВОРОТ»,
+           линия конца поля строит game.js (buildField, полоса 2 - в
+           мировых координатах оси x -6, курс +Z) -->
+    </a-entity>
+
+    <!-- земля: ребёнок СЦЕНЫ (блок 20), центр z -120 покрывает мир
+         z от +11 до -251; текстура farm_soil (Poly Haven, CC0) ставится
+         на плоскость в game.js (setupGround: repeat 24x180); цвет ниже
+         запасной, пока jpg грузится -->
+    <a-plane id="ground" rotation="-90 0 0" width="46" height="360"
+             position="0 0 -120" color="#8f7d54" roughness="1"></a-plane>
+
+    <!-- ============ комбайн и кабина: объект мира #machine ============ -->
+    <!-- блок 20: #machine - обёртка мира, placeMachine (game.js) пишет ей
+         позицию и heading одним write за тик; корпус GLB и #cab (камера,
+         органы, HUD, XR-руки) едут вместе с машиной, посадочные локальные
+         позы внутри #cab не менялись. До посадки машина в (0,0,0) -->
+    <a-entity id="machine">
+    <!-- корпус: модель и посадку выбирает game.js (COMBINE_MODEL, волна В);
+         стекло кабины GLB делается прозрачным в game.js -->
+    <a-gltf-model id="combine-body" src="#combine-asset"
+                  position="-1.09 0 0" rotation="0 180 0"></a-gltf-model>
+
+    <!-- ============ #cab: интерактивная кабина целиком ============ -->
+    <!-- волна В: обёртка сдвигается cabOffset'ом выбранной модели, органы
+         управления, HUD и камера едут вместе, логика Core не меняется -->
+    <a-entity id="cab">
+    <!-- #cabFurniture: пол/сиденье из примитивов; скрывается в
+         applyCombineVisual: у niva свой полный интерьер, у john-deere
+         салон строит buildCabInterior (блок 04, game.js), остаются
+         только у grab3d -->
+    <a-entity id="cabFurniture">
+    <a-box position="0 2.42 -1.35" width="1.9" height="0.08" depth="1.4" color="#2c3036"></a-box>
+    <a-box position="0 2.55 -1.15" width="0.6" height="0.1" depth="0.5" color="#3a3f46"></a-box>
+    <a-box position="0 2.86 -0.95" width="0.6" height="0.66" depth="0.1" color="#3a3f46"></a-box>
+    </a-entity>
+
+    <!-- панель приборов: орган осмотра 1 (подсвечивается жёлтым) -->
+    <a-box id="organ-panel" class="clickable" data-organ="organ-panel"
+           position="0 2.8 -2.05" width="1.6" height="0.34" depth="0.24"
+           color="#23282e"></a-box>
+    <!-- прибор со стрелкой: оживает после пуска -->
+    <a-cylinder position="-0.44 2.99 -2.02" radius="0.08" height="0.03"
+                rotation="90 0 0" color="#0e1116"></a-cylinder>
+    <a-box id="gaugeNeedle" position="-0.44 2.99 -2.0" width="0.012" height="0.06"
+           depth="0.012" color="#e05c4b"></a-box>
+
+    <!-- кнопки на панели приборов: ПУСК, ВЫГРУЗКА, ПАУЗА, рестарты, выход -->
+    <a-cylinder id="btnStart" class="clickable" data-action="start"
+                position="-0.52 2.99 -1.99" radius="0.045" height="0.05" rotation="90 0 0"
+                color="#5a6068"></a-cylinder>
+    <a-entity hud-text="value: ПУСК; color: #cfd6e4; align: center; width: 0.14; slot: 96"
+              position="-0.52 2.87 -1.93"></a-entity>
+    <a-cylinder id="btnUnload" class="clickable" data-action="unload"
+                position="-0.31 2.99 -1.99" radius="0.045" height="0.05" rotation="90 0 0"
+                color="#5a6068"></a-cylinder>
+    <a-entity hud-text="value: ВЫГРУЗКА; color: #cfd6e4; align: center; width: 0.2; slot: 96"
+              position="-0.31 2.87 -1.93"></a-entity>
+    <a-cylinder id="btnPause" class="clickable" data-action="pause"
+                position="-0.11 2.99 -1.99" radius="0.045" height="0.05" rotation="90 0 0"
+                color="#5a6068"></a-cylinder>
+    <a-entity hud-text="value: ПАУЗА; color: #cfd6e4; align: center; width: 0.14; slot: 96"
+              position="-0.11 2.87 -1.93"></a-entity>
+    <a-cylinder id="btnRestart" class="clickable" data-action="restart"
+                position="0.09 2.99 -1.99" radius="0.045" height="0.05" rotation="90 0 0"
+                color="#5a6068"></a-cylinder>
+    <a-entity hud-text="value: СНАЧАЛА; color: #cfd6e4; align: center; width: 0.16; slot: 96"
+              position="0.09 2.87 -1.93"></a-entity>
+    <a-cylinder id="btnCp" class="clickable" data-action="checkpoint"
+                position="0.31 2.99 -1.99" radius="0.045" height="0.05" rotation="90 0 0"
+                color="#5a6068"></a-cylinder>
+    <a-entity hud-text="value: С КОНТР. ТОЧКИ; color: #cfd6e4; align: center; width: 0.22; slot: 96"
+              position="0.31 2.87 -1.93"></a-entity>
+    <a-cylinder id="btnExit" class="clickable" data-action="exit"
+                position="0.52 2.99 -1.99" radius="0.045" height="0.05" rotation="90 0 0"
+                color="#5a6068"></a-cylinder>
+    <a-entity hud-text="value: ВЫХОД; color: #cfd6e4; align: center; width: 0.14; slot: 96"
+              position="0.52 2.87 -1.93"></a-entity>
+
+    <!-- #cabWheel: руль из примитивов; у GLB с собственным рулём
+         (niva, john-deere) скрывается в applyCombineVisual -->
+    <a-entity id="cabWheel">
+    <a-cylinder position="-0.28 2.78 -2.09" radius="0.028" height="0.28"
+                rotation="25 0 0" color="#1c1f24"></a-cylinder>
+    <a-torus position="-0.26 2.90 -2.18" radius="0.15" radius-tubular="0.024"
+             rotation="25 0 0" color="#1c1f24"></a-torus>
+    </a-entity>
+
+    <!-- рычаг подачи: орган осмотра 2 (функции в v0.1 не имеет) -->
+    <a-cylinder id="organ-feed" class="clickable" data-organ="organ-feed"
+                position="-0.68 3.06 -2.28" radius="0.032" height="0.42"
+                rotation="-30 0 0" color="#565b63">
+      <a-sphere position="0 0.23 0.09" radius="0.055" color="#14161a"></a-sphere>
+    </a-cylinder>
+
+    <!-- рычаг жатки #header-lever: орган осмотра 3 и рабочий орган:
+         клик переключает жатку вниз (рабочая) / вверх (транспорт) -->
+    <a-cylinder id="organ-header" class="clickable" data-organ="organ-header"
+                position="0.68 3.06 -2.28" radius="0.032" height="0.42"
+                rotation="-30 0 0" color="#6b4a2f">
+      <a-sphere position="0 0.23 0.09" radius="0.055" color="#8e2f2f"></a-sphere>
+    </a-cylinder>
+
+    <!-- ============ HUD: узкая нижняя полоса + компактные подсказки ============ -->
+    <!-- блок 07 (ночь 20-11): большой центральный кластер волны Б убран -
+         он перекрывал лобовой обзор из кабины. Данные одной строкой + два бара
+         в нижней полосе лобового окна.
+         Блок 08 (ночь 21-11, Д3/Д4 из ТЗ-HUD): полоса сжата 1,78x0,18 ->
+         1,62x0,09 и опущена к нижней кромке лобового окна (замер стенда:
+         полоса y 561..627 из 913, мотовило верх y 521 - зазор 40 px,
+         линия делителей y 694 - зазор 67 px). Запас полосы до делителей
+         считается от минус 21,8 град (замер ТЗ-HUD Д4: прежнее «минус
+         16,5» в комменте блока 07 не сходилось с геометрией GLB).
+         Кириллица - canvas-текстуры из локального DejaVu (компонент hud-text) -->
+    <a-plane id="hudStrip" position="0 3.11 -2.312" width="1.62" height="0.09"
+             color="#0d131c" opacity="0.55"></a-plane>
+    <!-- 1. скорость: км/ч, зелёная до 2,0 м/с, жёлтая 2,0-2,5, красная выше;
+         блок 08: ячейки сжаты под новую ширину полосы по точным ширинам
+         DejaVu Bold 70 px (замер PIL): текст-старты с шагом, крайняя
+         правая «ошибки 12 · доп. 0» кончается на x 0,76 при крае 0,81 -->
+    <a-entity id="hudSpeed" hud-text="value: 0,0 км/ч; color: #57d95f; align: left; width: 0.99; slot: 96"
+              position="-0.30 3.135 -2.295"></a-entity>
+    <!-- 3. жатка: вниз (рабочая) / вверх (транспорт); лампа ЖАТКА дублирует
+         на биннакле приборки -->
+    <a-entity id="hudHeader" hud-text="value: жатка: вверх; color: #9aa4b5; align: left; width: 0.99; slot: 96"
+              position="-0.085 3.135 -2.30"></a-entity>
+    <!-- 4. бункер: % + тонны (ёмкость CTS ~6 т) -->
+    <a-entity id="hudTank" hud-text="value: бункер 0 % · 0 т; color: #cfd6e4; align: left; width: 0.99; slot: 96"
+              position="0.21 3.135 -2.305"></a-entity>
+    <!-- 5. потери зерна -->
+    <a-entity id="hudLoss" hud-text="value: потери 0 %; color: #cfd6e4; align: left; width: 0.99; slot: 96"
+              position="0.60 3.135 -2.31"></a-entity>
+    <!-- 6. ошибки + остаток допуска зачётного профиля; слово последней ошибки
+         показывают красные строки подсказок и итоговый экран -->
+    <a-entity id="hudErr" hud-text="value: ошибки 0 · доп. 1; color: #cfd6e4; align: left; width: 0.99; slot: 96"
+              position="0.88 3.135 -2.315"></a-entity>
+    <!-- 7. нижняя строка: прогресс «полоса N из 2 · P/T м», бар бункера и
+         бар полосы заезда лежат на её линии (фон = сама полоса); бары
+         сдвинуты вправо от длинного текста дуги разворота -->
+    <a-entity id="hudProgress" hud-text="value: полоса 1 из 2 · 0/200 м; color: #cfd6e4; align: left; width: 0.99; slot: 96"
+              position="-0.30 3.055 -2.305"></a-entity>
+    <a-plane id="hudTankBar" position="-0.22 3.055 -2.305" width="0.004" height="0.012"
+             color="#e3b341"></a-plane>
+    <a-plane id="hudProgBar" position="0.075 3.055 -2.305" width="0.004" height="0.012"
+             color="#57d95f"></a-plane>
+    <!-- 8. таймер заезда: правый край нижней строки -->
+    <a-entity id="hudTime" hud-text="value: 00:00; color: #9aa4b5; align: right; width: 0.99; slot: 96"
+              position="0.28 3.055 -2.30"></a-entity>
+    <!-- 2. таймер до ошибки: только выше 2,5 м/с, над блоком подсказок.
+         Блок 08 (Д6): поднят 3,53 -> 3,60 - при длинном тексте ошибки
+         строка наезжала на hint1 (зазор был ~3 px, стал ~88 px) -->
+    <a-entity id="hudErr2" hud-text="value: ; color: #f85149; align: center; width: 0.8; slot: 96"
+              position="-0.28 3.60 -2.31"></a-entity>
+    <!-- 10. осмотр (только блок А): галочки по трём органам; плачка-потомок
+         наследует видимость hudInspect (волна Б: ниже строк подсказок,
+         раньше строки висели друг на друге) -->
+    <a-entity id="hudInspect" hud-text="value: осмотр: [ ] панель  [ ] рычаг подачи  [ ] рычаг жатки; color: #ffe34d; align: center; width: 1.4"
+              position="0 2.60 -2.25">
+      <a-plane position="0 0 0.005" width="1.5" height="0.12"
+               color="#0d131c" opacity="0.55"></a-plane>
+    </a-entity>
+    <!-- 9. подсказки: компактный блок НАД полосой данных, сдвинут влево от
+         биннакля приборки (CornerPost справа его не перекрывает); 2 строки
+         с расчётным зазором (баг наложения строк волны Г закрыт), плашка
+         видна только при непустой подсказке - в чистом заезде лобовое
+         окно свободно полностью -->
+    <a-entity id="hintPlate" visible="false">
+      <a-plane position="-0.28 3.395 -2.312" width="1.5" height="0.19"
+               color="#0d131c" opacity="0.5"></a-plane>
+    </a-entity>
+    <a-entity id="hint1" hud-text="value: ; color: #c8cfd8; align: center; width: 1.1; slot: 96"
+              position="-0.28 3.435 -2.31"></a-entity>
+    <a-entity id="hint2" hud-text="value: ; color: #c8cfd8; align: center; width: 1.0; slot: 96"
+              position="-0.28 3.345 -2.305"></a-entity>
+    <!-- стрелка объезда камня -->
+    <a-cone id="rockArrow" position="0 2.62 -2.55" radius-bottom="0.09" radius-top="0.004"
+            height="0.24" color="#f85149" visible="false"></a-cone>
+
+    <!-- красная мигающая рамка (ошибки 1, 2, 6, стоп у камня) -->
+    <a-entity id="redFrame" visible="false">
+      <a-plane position="0 4.16 -2.25" width="3.6" height="0.16" color="#f85149" opacity="0.6"></a-plane>
+      <a-plane position="0 2.14 -2.25" width="3.6" height="0.16" color="#f85149" opacity="0.6"></a-plane>
+      <a-plane position="-1.72 3.15 -2.25" width="0.16" height="4.0" color="#f85149" opacity="0.6"></a-plane>
+      <a-plane position="1.72 3.15 -2.25" width="0.16" height="4.0" color="#f85149" opacity="0.6"></a-plane>
+    </a-entity>
+    <!-- жёлтая рамка (предупреждение о камне) -->
+    <a-entity id="yellowFrame" visible="false">
+      <a-plane position="0 4.16 -2.25" width="3.6" height="0.12" color="#e3b341" opacity="0.5"></a-plane>
+      <a-plane position="0 2.14 -2.25" width="3.6" height="0.12" color="#e3b341" opacity="0.5"></a-plane>
+      <a-plane position="-1.72 3.15 -2.25" width="0.12" height="4.0" color="#e3b341" opacity="0.5"></a-plane>
+      <a-plane position="1.72 3.15 -2.25" width="0.12" height="4.0" color="#e3b341" opacity="0.5"></a-plane>
+    </a-entity>
+
+    <!-- 11. итоговый экран (после выгрузки или ошибки 3); блок 07: панель
+         вписана в seated-кадр ПОЛНОСТЬЮ, включая кнопки и подписи (стенд
+         держит pitch 0: look-controls съедает стартовый наклон камеры);
+         обрезка слева ~36 px из v0.3 устранена - контент внутри ±0,9 м -->
+    <a-entity id="finalScreen" visible="false">
+      <a-plane position="0 3.30 -2.32" width="1.94" height="1.16"
+               color="#0d1420" opacity="0.95"></a-plane>
+      <a-entity id="finalTitle" hud-text="value: ; color: #57d95f; align: center; width: 1.1; slot: 96"
+                position="0 3.76 -2.30"></a-entity>
+      <a-entity id="finalStats" hud-text="value: ; color: #cfd6e4; align: left; width: 0.85; slot: 128"
+                position="-0.405 3.42 -2.30"></a-entity>
+      <!-- волна В: мелкая строка кредитов лицензии модели (CC-BY),
+           текст ставит applyCombineVisual по COMBINE_MODEL -->
+      <a-entity id="finalCredit" hud-text="value: ; color: #6d7a8c; align: center; width: 1.2; slot: 64"
+                position="0 3.09 -2.30"></a-entity>
+      <a-entity id="finalProfile" hud-text="value: ; color: #57d95f; align: center; width: 1.3; slot: 96"
+                position="0 2.965 -2.30"></a-entity>
+      <!-- блок 09: строка мини-зачёта на панели итога (свободная строка
+           между профилем и кредитами - раскладка блока 07); результат
+           пишет game.js, до проверки - подсказка про Q -->
+      <a-entity id="finalExam" hud-text="value: ; color: #9aa4b5; align: center; width: 1.2; slot: 64"
+                position="0 3.033 -2.30"></a-entity>
+      <a-cylinder id="btnAgain1" class="clickable" data-action="restart"
+                  position="-0.60 2.865 -2.28" radius="0.07" height="0.05" rotation="90 0 0"
+                  color="#5a6068"></a-cylinder>
+      <a-entity hud-text="value: Сначала (F); color: #cfd6e4; align: center; width: 0.55; slot: 96"
+                position="-0.60 2.77 -2.27"></a-entity>
+      <a-cylinder id="btnAgain2" class="clickable" data-action="checkpoint"
+                  position="0 2.865 -2.28" radius="0.07" height="0.05" rotation="90 0 0"
+                  color="#5a6068"></a-cylinder>
+      <a-entity hud-text="value: С контрольной точки (K); color: #cfd6e4; align: center; width: 0.55; slot: 96"
+                position="0 2.77 -2.27"></a-entity>
+      <a-cylinder id="btnAgain3" class="clickable" data-action="exit"
+                  position="0.60 2.865 -2.28" radius="0.07" height="0.05" rotation="90 0 0"
+                  color="#5a6068"></a-cylinder>
+      <a-entity hud-text="value: Выход (X); color: #cfd6e4; align: center; width: 0.55; slot: 96"
+                position="0.60 2.77 -2.27"></a-entity>
+    </a-entity>
+
+    <!-- ============ посадка: rig держит камеру в кабине ============ -->
+    <a-entity id="rig" position="0 3.3 -1.5">
+      <a-entity id="cam" camera="fov: 75; near: 0.05; far: 900" rotation="-6 0 0"
+                look-controls="pointerLockEnabled: false; magicWindowTrackingEnabled: false">
+        <!-- затемнение разворота и рестартов -->
+        <a-entity id="blackout" visible="false">
+          <a-plane position="0 0 -0.5" width="8" height="5" material="color: #000; opacity: 1; side: double"></a-plane>
+        </a-entity>
+      </a-entity>
+      <!-- XR: правый триггер = газ; левый стик X = руль, правый стик X =
+           боковой сдвиг; кнопки (блок 10): A = жатка, B = выгрузка,
+           X = пауза, Y (левый) = выход/посадка; тумблеры - луч и курок -->
+      <a-entity id="hand-right" laser-controls="hand: right"
+                raycaster="objects: .clickable; far: 8"></a-entity>
+      <a-entity id="hand-left" laser-controls="hand: left"
+                raycaster="objects: .clickable; far: 8"></a-entity>
+    </a-entity>
+    </a-entity><!-- /#cab -->
+    </a-entity><!-- /#machine (блок 20) -->
+
+    <!-- десктоп: мышь тоже кликает по органам (основной ввод — клавиатура) -->
+    <a-entity cursor="rayOrigin: mouse; fuse: false"
+               raycaster="objects: .clickable; far: 20"></a-entity>
+
+    <!-- служебный текст для headless-проверки (chrome --dump-dom) -->
+    <a-text id="diagnostics" value="not started" visible="false"
+            position="0 10 0"></a-text>
+  </a-scene>
+
+  <!-- ============ блок 08 (ночь 21-11): карточка управления ПК при старте ============ -->
+  <!-- ТЗ-HUD разд.5: до посадки на десктопе - DOM-карточка карты клавиш
+       (гейт !boarded && !xrActive && !autodrive: гаснет по клику/клавише/
+       посадке, F/K НЕ возвращают - boarded вне Core-state). В шлеме DOM
+       невидим, там живёт 3D #vrCard (дитя #cam, строит game.js) -->
+  <div id="controlsCard">
+    <h3>Управление (ПК)</h3>
+    <table>
+      <tr><td class="k">W / S</td><td>газ / отпустить (Shift+W - перегаз)</td></tr>
+      <tr><td class="k">A / D</td><td>руль (микрокоррекция курса, дуга разворота)</td></tr>
+      <tr><td class="k">&#8592; / &#8594;</td><td>боковой сдвиг (объезд камня)</td></tr>
+      <tr><td class="k">E</td><td>в кабину / выйти из кабины</td></tr>
+      <tr><td class="k">1 2 3</td><td>осмотр: панель / рычаг подачи / рычаг жатки</td></tr>
+      <tr><td class="k">P</td><td>ПУСК (после осмотра)</td></tr>
+      <tr><td class="k">H</td><td>жатка вниз / вверх</td></tr>
+      <tr><td class="k">R</td><td>РАЗВОРОТ (живая дуга у конца полосы)</td></tr>
+      <tr><td class="k">U</td><td>ВЫГРУЗКА (у прицепа, скорость ~0)</td></tr>
+      <tr><td class="k">Space</td><td>ПАУЗА</td></tr>
+      <tr><td class="k">F / K / X</td><td>Сначала / с контрольной точки / Выход</td></tr>
+      <tr><td class="k">мышь</td><td>клики по органам, кнопкам и тумблерам</td></tr>
+    </table>
+    <div class="note">в шлеме раскладка другая (курки, стики и кнопки A/B/X/Y) · карточка закроется по клику, клавише или посадке</div>
+    <button class="close" type="button">Понятно, закрыть</button>
+  </div>
+
+  <!-- ============ блок 09 (ночь 20-11): мини-зачёт после итога заезда ============ -->
+  <!-- DOM-оверлей вне сцены (не 3D): зачёт по методичке идёт вне шлема,
+       на экране 2D-браузера. 5 вопросов с вариантами (EXAM_QUESTIONS в
+       game.js, формулировки - методичка-занятия-v01.md, раздел 6),
+       порог 4 из 5. game.js открывает оверлей автоматически после
+       итога «заезд выполнен / не засчитан» и вписывает результат строкой
+       #finalExam в итоговую панель; повторный вход - клавиша Q или
+       кнопка-таб справа внизу; «Выход» (заезд прерван) сам не
+       открывает. Клавиши сцены (F/K/X) работают и при открытом оверлее -->
+  <div id="examOverlay">
+    <div id="examBox">
+      <div id="examTitle">Мини-зачёт: подготовка комбайна к уборке</div>
+      <div id="examSub">5 вопросов · порог сдачи: 4 верных из 5</div>
+      <div id="examBody"></div>
+      <div id="examWarn"></div>
+      <div id="examActions">
+        <button id="examCheck" type="button">Ответить и проверить</button>
+        <button id="examRetry" type="button" style="display: none">Пройти ещё раз</button>
+        <button id="examClose" type="button">Закрыть</button>
+      </div>
+      <div id="examResult"></div>
+    </div>
+  </div>
+  <button id="examTab" type="button">Мини-зачёт (Q)</button>
+  <a href="https://bshap.ru/" style="position:fixed;left:10px;bottom:8px;z-index:89;font:12px/1.4 ui-monospace,monospace;letter-spacing:.08em;color:#cfd8e3;background:rgba(8,11,16,.55);border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:6px 10px;text-decoration:none">bshap.ru</a>
+</body>
+</html>

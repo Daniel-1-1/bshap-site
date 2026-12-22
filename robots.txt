@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /demo/assets/
+
+Sitemap: https://bshap.ru/sitemap.xml
